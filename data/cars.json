@@ -1,0 +1,14 @@
+[
+  {
+    "id": "c1",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "year": 2022
+  },
+  {
+    "id": "c2",
+    "brand": "Volkswagen",
+    "model": "Golf",
+    "year": 2021
+  }
+]
