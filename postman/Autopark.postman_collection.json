@@ -1,7 +1,8 @@
 {
   "info": {
     "name": "Практична 2.3 — Автопрокат",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "1768ed99-e4e7-4db9-beef-ddee354a8473"
   },
   "item": [
     {
@@ -11,7 +12,16 @@
           "name": "Список оренд",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/rentals"
+            "url": {
+              "raw": "{{baseUrl}}/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -21,18 +31,41 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const rentals = pm.response.json().data;",
-                  "pm.test(\"Вісім оренд із даними авто\", () => {\n  pm.expect(rentals).to.have.lengthOf(8);\n  rentals.forEach(rental => {\n    pm.expect(rental).to.have.property(\"id\");\n    pm.expect(rental).to.not.have.property(\"_id\");\n    pm.expect(rental).to.not.have.property(\"__v\");\n    pm.expect(rental.carId).to.have.property(\"plate\");\n    pm.expect(rental.carId).to.have.property(\"displayName\");\n  });\n});",
-                  "if (rentals.length) {\n  pm.environment.set(\"rentalId\", rentals[0].id);\n  pm.environment.set(\"carId\", rentals[0].carId.id);\n}"
+                  "pm.test(\"Вісім оренд із даними авто\", () => {",
+                  "  pm.expect(rentals).to.have.lengthOf(8);",
+                  "  rentals.forEach(rental => {",
+                  "    pm.expect(rental).to.have.property(\"id\");",
+                  "    pm.expect(rental).to.not.have.property(\"_id\");",
+                  "    pm.expect(rental).to.not.have.property(\"__v\");",
+                  "    pm.expect(rental.carId).to.have.property(\"plate\");",
+                  "    pm.expect(rental.carId).to.have.property(\"displayName\");",
+                  "  });",
+                  "});",
+                  "if (rentals.length) {",
+                  "  pm.environment.set(\"rentalId\", rentals[0].id);",
+                  "  pm.environment.set(\"carId\", rentals[0].carId.id);",
+                  "}"
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Оренда за ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/rentals/{{rentalId}}"
+            "url": {
+              "raw": "{{baseUrl}}/rentals/{{rentalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals",
+                "{{rentalId}}"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -41,17 +74,33 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Повернено оренду, extras і дані авто\", () => {\n  const rental = pm.response.json().data;\n  pm.expect(rental.id).to.eql(pm.environment.get(\"rentalId\"));\n  pm.expect(rental.extras).to.be.an(\"array\");\n  pm.expect(rental.carId).to.have.property(\"plate\");\n});"
+                  "pm.test(\"Повернено оренду, extras і дані авто\", () => {",
+                  "  const rental = pm.response.json().data;",
+                  "  pm.expect(rental.id).to.eql(pm.environment.get(\"rentalId\"));",
+                  "  pm.expect(rental.extras).to.be.an(\"array\");",
+                  "  pm.expect(rental.carId).to.have.property(\"plate\");",
+                  "});"
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Статистика за статусом",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/rentals/stats"
+            "url": {
+              "raw": "{{baseUrl}}/rentals/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals",
+                "stats"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -60,17 +109,35 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Чотири статуси, по дві оренди\", () => {\n  const stats = pm.response.json().data;\n  pm.expect(stats.map(item => item.status)).to.have.members([\"active\", \"cancelled\", \"completed\", \"reserved\"]);\n  stats.forEach(item => {\n    pm.expect(item).to.have.all.keys(\"status\", \"count\");\n    pm.expect(item.count).to.eql(2);\n  });\n});"
+                  "pm.test(\"Чотири статуси, по дві оренди\", () => {",
+                  "  const stats = pm.response.json().data;",
+                  "  pm.expect(stats.map(item => item.status)).to.have.members([\"active\", \"cancelled\", \"completed\", \"reserved\"]);",
+                  "  stats.forEach(item => {",
+                  "    pm.expect(item).to.have.all.keys(\"status\", \"count\");",
+                  "    pm.expect(item.count).to.eql(2);",
+                  "  });",
+                  "});"
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Некоректний ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/rentals/123"
+            "url": {
+              "raw": "{{baseUrl}}/rentals/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals",
+                "123"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -83,13 +150,24 @@
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Відсутній ObjectId",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/rentals/000000000000000000000000"
+            "url": {
+              "raw": "{{baseUrl}}/rentals/000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals",
+                "000000000000000000000000"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -102,13 +180,25 @@
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Оренди автомобіля",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/cars/{{carId}}/rentals"
+            "url": {
+              "raw": "{{baseUrl}}/cars/{{carId}}/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cars",
+                "{{carId}}",
+                "rentals"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -117,17 +207,31 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Усі оренди належать вибраному авто\", () => {\n  const rentals = pm.response.json().data;\n  pm.expect(rentals).to.be.an(\"array\").that.is.not.empty;\n  rentals.forEach(rental => pm.expect(rental.carId).to.eql(pm.environment.get(\"carId\")));\n});"
+                  "pm.test(\"Усі оренди належать вибраному авто\", () => {",
+                  "  const rentals = pm.response.json().data;",
+                  "  pm.expect(rentals).to.be.an(\"array\").that.is.not.empty;",
+                  "  rentals.forEach(rental => pm.expect(rental.carId).to.eql(pm.environment.get(\"carId\")));",
+                  "});"
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Список автомобілів",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/cars"
+            "url": {
+              "raw": "{{baseUrl}}/cars",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cars"
+              ]
+            },
+            "header": []
           },
           "event": [
             {
@@ -140,7 +244,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     }
