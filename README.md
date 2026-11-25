@@ -1,89 +1,75 @@
-# Практична робота 2.2. Варіант 6 — Автопрокат
+# Практична робота 2.3. Варіант 6 — Автопрокат
 
-API повертає відомості про автомобілі та періоди їх оренди. Кожна оренда пов’язана з автомобілем полем `carId`.
+API повертає дані про автомобілі та історію їх оренди. Для кожної оренди зберігаються період, вартість, статус і перелік додаткових послуг.
+
+## Модель даних
+
+```mermaid
+erDiagram
+    CAR ||--o{ RENTAL : "Rentals.carId → Cars._id"
+    CAR {
+        ObjectId _id PK
+        string plate UK
+        string brand
+        string model
+        number year
+        number dailyRate
+        boolean available
+    }
+    RENTAL {
+        ObjectId _id PK
+        ObjectId carId FK
+        date startDate
+        date endDate
+        string status
+        string_array extras
+        number totalPrice
+    }
+```
+
+Масив `extras` вбудовано в документ оренди, оскільки це короткий перелік послуг, які зазвичай читають разом з орендою. Поле `carId` є посиланням `ObjectId` на автомобіль, оскільки автомобіль існує самостійно й може мати багато оренд. Обидві моделі мають `createdAt` та `updatedAt`. Віртуальне поле автомобіля `displayName` об'єднує марку й модель. Унікальний індекс на `cars.plate` захищає від дублікатів номера.
 
 ## Запуск
 
-Потрібен Node.js 20 або новіший.
+Потрібен Node.js 20.19 або новіший і доступ до MongoDB.
 
-```sh
-npm ci
-npm start
-curl http://localhost:3000/api/cars
+```powershell
+npm.cmd ci
+Copy-Item .env.example .env
 ```
 
-`npm run dev` запускає сервер із автоматичним перезапуском. Порт за замовчуванням — 3000, його можна змінити через `PORT`.
+Укажіть `MONGODB_URI` у `.env`. Для локальної MongoDB приклад у `.env.example` використовує порт 27017. Для Atlas вкажіть URI свого кластера з назвою навчальної бази `autopark_practice`. Seed очищає колекції `cars` і `rentals` у зазначеній навчальній базі.
 
-## Структура проєкту
-
-```text
-mvc-api/
-├── .gitignore
-├── package.json
-├── package-lock.json
-├── README.md
-├── data/
-│   ├── cars.json
-│   └── rentals.json
-└── src/
-    ├── app.js          # Складання Express-застосунку
-    ├── server.js       # Запуск сервера
-    ├── config/        # Налаштування порту
-    ├── routes/        # Зіставлення шляхів із контролерами
-    ├── controllers/   # Читання параметрів, формування JSON-відповідей
-    ├── services/      # Перевірка існування записів, відбір оренд
-    ├── repositories/  # Вибір сховища для кожного ресурсу
-    ├── storage/       # Читання та послідовний запис JSON
-    ├── middlewares/   # Обробка невідомих маршрутів і помилок
-    └── utils/         # Клас AppError
+```powershell
+npm.cmd run seed
+npm.cmd start
 ```
 
-## Шлях запиту
+Імпортуйте `postman/Autopark.postman_collection.json` і `postman/Local.postman_environment.json`, виберіть середовище **Local** і запустіть колекцію. За іншого порту змініть `baseUrl`. Перший запит зберігає `rentalId` та `carId` для наступних запитів.
 
-Для `GET /api/cars/c1` Express передає запит маршрутизатору `/api`, який обирає маршрутизатор `/cars`. Обробник `GET /:id` викликає `getCarById(req, res)`. Контролер передає `req.params.id` у `carService.getById(id)`, сервіс викликає `carRepository.findById(id)`, а JSON-сховище читає `data/cars.json` через `readItems`. Контролер повертає знайдений запис у полі `data`. Якщо запису немає, сервіс кидає `AppError` і Express передає її в `errorHandler`.
+| Метод і шлях під `/api` | Результат |
+| --- | --- |
+| GET `/cars` | Список автомобілів |
+| GET `/cars/:id` | Автомобіль за ID |
+| GET `/cars/:id/rentals` | Оренди автомобіля |
+| GET `/rentals` | Список оренд з даними автомобілів |
+| GET `/rentals/stats` | Кількість оренд за статусом |
+| GET `/rentals/:id` | Оренда за ID з даними автомобіля |
 
-## Перевірка через curl
+## Перевірки
 
-У таблиці наведено отримані HTTP-статуси й тіла відповідей.
+Колекцію запущено через Newman на локальній MongoDB. Виконано 7 запитів і 14 перевірок, усі пройшли. Обидва негативні запити повернули 404. Коли маршрут `/:id` розміщувався перед `/stats`, запит статистики повертав 404 зі згадкою ідентифікатора `stats`. Після відновлення порядку запит повертав 200 і чотири групи за статусом.
 
-| Запит | HTTP | Вивід curl |
-| --- | --- | --- |
-| GET /api/cars | 200 | `{"data":[{"id":"c1","brand":"Toyota","model":"Corolla","year":2022},{"id":"c2","brand":"Volkswagen","model":"Golf","year":2021}]}` |
-| GET /api/cars/c1 | 200 | `{"data":{"id":"c1","brand":"Toyota","model":"Corolla","year":2022}}` |
-| GET /api/cars/unknown | 404 | `{"error":{"message":"Автомобіль з id \"unknown\" не знайдено"}}` |
-| GET /api/rentals | 200 | `{"data":[{"id":"r1","carId":"c1","startDate":"2026-11-20","endDate":"2026-11-23"},{"id":"r2","carId":"c1","startDate":"2026-11-24","endDate":"2026-11-27"}]}` |
-| GET /api/rentals/r1 | 200 | `{"data":{"id":"r1","carId":"c1","startDate":"2026-11-20","endDate":"2026-11-23"}}` |
-| GET /api/rentals/unknown | 404 | `{"error":{"message":"Оренду з id \"unknown\" не знайдено"}}` |
-| GET /api/cars/c1/rentals | 200 | `{"data":[{"id":"r1","carId":"c1","startDate":"2026-11-20","endDate":"2026-11-23"},{"id":"r2","carId":"c1","startDate":"2026-11-24","endDate":"2026-11-27"}]}` |
-| GET /api/cars/c2 | 200 | `{"data":{"id":"c2","brand":"Volkswagen","model":"Golf","year":2021}}` |
-| GET /api/cars/c2/rentals | 200 | `{"data":[]}` |
-| GET /api/cars/unknown/rentals | 404 | `{"error":{"message":"Автомобіль з id \"unknown\" не знайдено"}}` |
-| GET /api/unknown | 404 | `{"error":{"message":"Маршрут GET /api/unknown не існує"}}` |
-| GET /api/cars | 500 | `{"error":{"message":"Внутрішня помилка сервера"}}` |
+Команда `npm.cmd run explain` порівнює пошук за `carId` і `status` на копії навчальної колекції. Складений індекс `{ carId: 1, status: 1 }` відповідає цьому запиту.
 
-Для перевірки HTTP 500 файл `cars.json` тимчасово замінено на неповний JSON. Сервер записав `SyntaxError` у лог, клієнт отримав загальне повідомлення. Після відновлення файла повторний запит повернув HTTP 200.
+| Стан | План | totalDocsExamined | nReturned |
+| --- | --- | ---: | ---: |
+| До індексу | COLLSCAN | 8 | 1 |
+| Після індексу | IXSCAN | 1 | 1 |
 
-## Експеримент із репозиторієм у пам’яті
-
-Створено `memoryRepository.js` з методами `readAll`, `findById`, `create`, `update` і `remove`. У `carRepository.js` тимчасово підключено цей репозиторій і передано йому лише автомобіль `c1`. Запити з таблиці повторено на новому екземплярі сервера. `GET /api/cars` повернув лише `c1`, а `GET /api/cars/c2` і `GET /api/cars/c2/rentals` повернули 404. Маршрути ресурсу `rentals` дали ті самі відповіді.
-
-`git diff --stat`
-
-```text
- src/repositories/carRepository.js | 6 ++++--
- 1 file changed, 4 insertions(+), 2 deletions(-)
-```
-
-`git status --short`
-
-```text
- M src/repositories/carRepository.js
-?? src/repositories/memoryRepository.js
-```
-
-Після експерименту відновлено підключення JSON-репозиторію автомобілів.
+Для звіту зі скриншотами потрібні сторінка навчального кластера Atlas, документ оренди з масивом `extras` у Compass і підсумок Collection Runner у Postman.
 
 ## Висновки
 
-Маршрути спрямовують запит до контролерів, контролери викликають сервіси, а сервіси отримують дані через репозиторії. Запит `GET /api/cars/:id` проходить через `getCarById`, `carService.getById` і `carRepository.findById`. Під час переходу на пам’ять змінився лише `carRepository.js`, бо обидва сховища реалізують однаковий набір методів. Розділення `app.js` і `server.js` дозволяє імпортувати зібраний застосунок для перевірок без автоматичного відкриття порту. Обробник помилок розташовано останнім, щоб він приймав помилки з маршрутів, розбору JSON та обробника 404. Створення, оновлення й видалення записів через HTTP, валідація даних та автентифікація залишаються для наступних тем.
+У MongoDB дані зберігаються в документах BSON, а колекція відповідає таблиці в реляційній моделі. Масив `extras` вбудовано в оренду, а автомобіль приєднується за посиланням `ObjectId` через `populate`. Під час міграції додано Mongoose-моделі й замінено репозиторії, а логіка сервісів і контролерів для отримання запису за ID залишилася тією самою. JSON-реалізації збережено в окремих файлах. Після створення індексу кількість переглянутих документів зменшилася з восьми до одного. Перевірки підтвердили відповіді 404 для хибного та відсутнього ідентифікатора і важливість порядку маршруту статистики. Далі до API можна додати маршрути запису, валідацію вхідних запитів та автентифікацію.
 
