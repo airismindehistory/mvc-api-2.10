@@ -1,11 +1,13 @@
 import { Schema, model } from 'mongoose';
+import { rentalStatuses } from '../constants/rental.js';
 import { schemaOptions } from './options.js';
 
 const rentalSchema = new Schema({
+  title: { type: String, required: true, trim: true, minlength: 3 },
   carId: { type: Schema.Types.ObjectId, ref: 'Car', required: true },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
-  status: { type: String, enum: ['reserved', 'active', 'completed', 'cancelled'], default: 'reserved' },
+  status: { type: String, enum: rentalStatuses, default: 'reserved' },
   extras: [{ type: String, trim: true, minlength: 2 }],
   totalPrice: { type: Number, required: true, min: 0 },
 }, schemaOptions);
