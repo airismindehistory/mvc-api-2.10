@@ -19,7 +19,6 @@ try {
     { plate: 'KA5678CC', brand: 'Volkswagen', model: 'Golf', year: 2021, dailyRate: 1100 },
     { plate: 'BC4321DD', brand: 'Skoda', model: 'Octavia', year: 2023, dailyRate: 1350 },
   ]);
-  const statuses = ['completed', 'active', 'reserved', 'cancelled'];
   const rentals = Array.from({ length: 25 }, (_, index) => {
     const car = cars[index % cars.length];
     return {
