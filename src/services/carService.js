@@ -1,20 +1,24 @@
 import { carRepository } from '../repositories/carRepository.js';
 import { AppError } from '../utils/AppError.js';
-import { rentalService } from './rentalService.js';
+import { buildMeta, parsePagination, parseSort } from '../utils/listQuery.js';
+import { pick } from '../utils/pick.js';
 
-async function getById(id) {
-  const car = await carRepository.findById(id);
-  if (!car) throw new AppError(404, `Автомобіль з id "${id}" не знайдено`);
-  return car;
-}
+const sortFields = ['brand', 'model', 'year', 'dailyRate', 'createdAt'];
+const createFields = ['plate', 'brand', 'model', 'year', 'dailyRate', 'available'];
 
 export const carService = {
-  getAll() {
-    return carRepository.readAll();
+  async getAll(query) {
+    const { page, limit } = parsePagination(query);
+    const sort = parseSort(query.sort, sortFields, 'brand');
+    const { items, total } = await carRepository.findMany({ sort, page, limit });
+    return { items, meta: buildMeta(total, page, limit) };
   },
-  getById,
-  async getRentals(id) {
-    await getById(id);
-    return rentalService.getByCarId(id);
+  async getById(id) {
+    const car = await carRepository.findById(id);
+    if (!car) throw AppError.notFound(`Автомобіль з id "${id}" не знайдено`);
+    return car;
+  },
+  create(body) {
+    return carRepository.create(pick(body, createFields));
   },
 };
