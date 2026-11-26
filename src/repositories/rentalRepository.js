@@ -1,8 +1,18 @@
 import { Rental } from '../models/Rental.js';
 import { createMongoRepository } from './mongoRepository.js';
 
+function buildFilter({ carId, status, search }) {
+  const filter = {};
+  if (carId) filter.carId = carId;
+  if (status) filter.status = status;
+  if (search) {
+    filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  }
+  return filter;
+}
+
 export const rentalRepository = {
-  ...createMongoRepository(Rental, 'carId'),
+  ...createMongoRepository(Rental, 'carId', buildFilter),
   getStats() {
     return Rental.aggregate([
       { $group: { _id: '$status', count: { $sum: 1 } } },

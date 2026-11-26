@@ -1,11 +1,20 @@
 import { isObjectIdOrHexString } from 'mongoose';
 
-export function createMongoRepository(Model, populate) {
+export function createMongoRepository(Model, populate, buildFilter = () => ({})) {
   function withReference(query) {
     return populate ? query.populate(populate) : query;
   }
 
   return {
+    async findMany({ criteria, sort, page, limit }) {
+      const filter = buildFilter(criteria);
+      const order = { [sort.field]: sort.dir, _id: sort.dir };
+      const [documents, total] = await Promise.all([
+        withReference(Model.find(filter).sort(order).skip((page - 1) * limit).limit(limit)),
+        Model.countDocuments(filter),
+      ]);
+      return { items: documents.map((document) => document.toJSON()), total };
+    },
     async readAll() {
       return (await Model.find().sort({ _id: 1 })).map((document) => document.toJSON());
     },
@@ -18,7 +27,9 @@ export function createMongoRepository(Model, populate) {
       return document?.toJSON() ?? null;
     },
     async create(data) {
-      return (await Model.create(data)).toJSON();
+      const document = await Model.create(data);
+      if (populate) await document.populate(populate);
+      return document.toJSON();
     },
     async update(id, changes) {
       if (!isObjectIdOrHexString(id)) return null;
