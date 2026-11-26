@@ -3,6 +3,7 @@ import { carRepository } from '../repositories/carRepository.js';
 import { rentalRepository } from '../repositories/rentalRepository.js';
 import { AppError } from '../utils/AppError.js';
 import { asString, buildMeta, parsePagination, parseSort } from '../utils/listQuery.js';
+import { isObjectId } from '../utils/objectId.js';
 import { pick } from '../utils/pick.js';
 
 const sortFields = ['createdAt', 'title', 'startDate', 'endDate', 'status', 'totalPrice'];
@@ -28,7 +29,7 @@ export const rentalService = {
   async create(body) {
     const data = pick(body, createFields);
     if (data.carId !== undefined && data.carId !== null) {
-      if (typeof data.carId !== 'string' || !/^[a-f\d]{24}$/i.test(data.carId)) {
+      if (!isObjectId(data.carId)) {
         throw AppError.badRequest('Некоректний ідентифікатор автомобіля');
       }
       if (!await carRepository.findById(data.carId)) {

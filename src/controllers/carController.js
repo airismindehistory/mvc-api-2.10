@@ -1,7 +1,9 @@
 import { carService } from '../services/carService.js';
+import { rentalService } from '../services/rentalService.js';
 
 export async function getCars(req, res) {
-  res.json({ data: await carService.getAll() });
+  const { items, meta } = await carService.getAll(req.query);
+  res.json({ data: items, meta });
 }
 
 export async function getCarById(req, res) {
@@ -9,5 +11,12 @@ export async function getCarById(req, res) {
 }
 
 export async function getCarRentals(req, res) {
-  res.json({ data: await carService.getRentals(req.params.id) });
+  const car = await carService.getById(req.params.id);
+  const { items, meta } = await rentalService.getAll(req.query, car.id);
+  res.json({ data: items, meta });
+}
+
+export async function createCar(req, res) {
+  const car = await carService.create(req.body ?? {});
+  res.location(`/api/cars/${car.id}`).status(201).json({ data: car });
 }

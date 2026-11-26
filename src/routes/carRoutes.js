@@ -1,9 +1,11 @@
 import { Router } from 'express';
-import { getCars, getCarById, getCarRentals } from '../controllers/carController.js';
+import { createCar, getCars, getCarById, getCarRentals } from '../controllers/carController.js';
+import { validateObjectId } from '../middlewares/validateObjectId.js';
 
 const router = Router();
 router.get('/', getCars);
-router.get('/:id', getCarById);
-router.get('/:id/rentals', getCarRentals);
+router.post('/', createCar);
+router.get('/:id/rentals', validateObjectId, getCarRentals);
+router.get('/:id', validateObjectId, getCarById);
 
 export default router;
