@@ -20,3 +20,13 @@ export async function createCar(req, res) {
   const car = await carService.create(req.body ?? {});
   res.location(`/api/cars/${car.id}`).status(201).json({ data: car });
 }
+
+export async function patchCar(req, res) {
+  const data = await carService.patch(req.params.id, req.body);
+  res.status(200).json({ data });
+}
+
+export async function deleteCar(req, res) {
+  await carService.remove(req.params.id);
+  res.status(204).end();
+}
