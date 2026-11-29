@@ -13,6 +13,9 @@ function buildFilter({ carId, status, search }) {
 
 export const rentalRepository = {
   ...createMongoRepository(Rental, 'carId', buildFilter),
+  countByCarId(carId) {
+    return Rental.countDocuments({ carId });
+  },
   getStats() {
     return Rental.aggregate([
       { $group: { _id: '$status', count: { $sum: 1 } } },

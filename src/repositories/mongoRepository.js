@@ -33,10 +33,10 @@ export function createMongoRepository(Model, populate, buildFilter = () => ({}))
     },
     async update(id, changes) {
       if (!isObjectIdOrHexString(id)) return null;
-      const document = await Model.findByIdAndUpdate(id, { $set: changes }, {
+      const document = await withReference(Model.findByIdAndUpdate(id, { $set: changes }, {
         returnDocument: 'after',
         runValidators: true,
-      });
+      }));
       return document?.toJSON() ?? null;
     },
     async remove(id) {
