@@ -5,6 +5,7 @@ import { AppError } from '../utils/AppError.js';
 import { asString, buildMeta, parsePagination, parseSort } from '../utils/listQuery.js';
 import { isObjectId } from '../utils/objectId.js';
 import { pick } from '../utils/pick.js';
+import { pickUpdate } from '../utils/pickUpdate.js';
 
 const sortFields = ['createdAt', 'title', 'startDate', 'endDate', 'status', 'totalPrice'];
 const writableFields = ['title', 'carId', 'startDate', 'endDate', 'status', 'extras', 'totalPrice', 'notes'];
@@ -64,6 +65,11 @@ export const rentalService = {
     }
     await ensureCarExists(fields.carId);
     return updateOrThrow(id, { ...putDefaults, ...fields });
+  },
+  async patch(id, body) {
+    const changes = pickUpdate(body, writableFields);
+    if (Object.hasOwn(changes, 'carId')) await ensureCarExists(changes.carId);
+    return updateOrThrow(id, changes);
   },
   getStats() {
     return rentalRepository.getStats();

@@ -2,9 +2,10 @@ import { carRepository } from '../repositories/carRepository.js';
 import { AppError } from '../utils/AppError.js';
 import { buildMeta, parsePagination, parseSort } from '../utils/listQuery.js';
 import { pick } from '../utils/pick.js';
+import { pickUpdate } from '../utils/pickUpdate.js';
 
 const sortFields = ['brand', 'model', 'year', 'dailyRate', 'createdAt'];
-const createFields = ['plate', 'brand', 'model', 'year', 'dailyRate', 'available'];
+const writableFields = ['plate', 'brand', 'model', 'year', 'dailyRate', 'available'];
 
 export const carService = {
   async getAll(query) {
@@ -18,7 +19,12 @@ export const carService = {
     if (!car) throw AppError.notFound(`Автомобіль з id "${id}" не знайдено`);
     return car;
   },
+  async patch(id, body) {
+    const car = await carRepository.update(id, pickUpdate(body, writableFields));
+    if (!car) throw AppError.notFound(`Автомобіль з id "${id}" не знайдено`);
+    return car;
+  },
   create(body) {
-    return carRepository.create(pick(body, createFields));
+    return carRepository.create(pick(body, writableFields));
   },
 };
