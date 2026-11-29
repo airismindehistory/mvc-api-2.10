@@ -1,12 +1,8 @@
 import { carRepository } from '../repositories/carRepository.js';
 import { rentalRepository } from '../repositories/rentalRepository.js';
 import { AppError } from '../utils/AppError.js';
-import { buildMeta, parsePagination, parseSort } from '../utils/listQuery.js';
-import { pick } from '../utils/pick.js';
-import { pickUpdate } from '../utils/pickUpdate.js';
+import { buildMeta } from '../utils/listQuery.js';
 
-const sortFields = ['brand', 'model', 'year', 'dailyRate', 'createdAt'];
-const writableFields = ['plate', 'brand', 'model', 'year', 'dailyRate', 'available'];
 
 function carNotFound(id) {
   return AppError.notFound(`Автомобіль з id "${id}" не знайдено`);
@@ -19,15 +15,13 @@ async function getById(id) {
 }
 
 export const carService = {
-  async getAll(query) {
-    const { page, limit } = parsePagination(query);
-    const sort = parseSort(query.sort, sortFields, 'brand');
+  async getAll({ page, limit, sort }) {
     const { items, total } = await carRepository.findMany({ sort, page, limit });
     return { items, meta: buildMeta(total, page, limit) };
   },
   getById,
   async patch(id, body) {
-    const car = await carRepository.update(id, pickUpdate(body, writableFields));
+    const car = await carRepository.update(id, body);
     if (!car) throw carNotFound(id);
     return car;
   },
@@ -40,6 +34,6 @@ export const carService = {
     if (!await carRepository.remove(id)) throw carNotFound(id);
   },
   create(body) {
-    return carRepository.create(pick(body, writableFields));
+    return carRepository.create(body);
   },
 };

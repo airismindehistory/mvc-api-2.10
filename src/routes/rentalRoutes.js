@@ -1,14 +1,16 @@
 import { Router } from 'express';
 import { replaceRental, patchRental, deleteRental, createRental, getRentals, getRentalById, getRentalStats } from '../controllers/rentalController.js';
-import { validateObjectId } from '../middlewares/validateObjectId.js';
+import { validate } from '../middlewares/validate.js';
+import { idParams } from '../validation/common.js';
+import { rentalBody, rentalPatchBody, rentalQuery } from '../validation/rental.js';
 
 const router = Router();
-router.get('/', getRentals);
-router.post('/', createRental);
+router.get('/', validate({ query: rentalQuery }), getRentals);
+router.post('/', validate({ body: rentalBody }), createRental);
 router.get('/stats', getRentalStats);
-router.get('/:id', validateObjectId, getRentalById);
-router.put('/:id', validateObjectId, replaceRental);
-router.patch('/:id', validateObjectId, patchRental);
-router.delete('/:id', validateObjectId, deleteRental);
+router.get('/:id', validate({ params: idParams }), getRentalById);
+router.put('/:id', validate({ params: idParams, body: rentalBody }), replaceRental);
+router.patch('/:id', validate({ params: idParams, body: rentalPatchBody }), patchRental);
+router.delete('/:id', validate({ params: idParams }), deleteRental);
 
 export default router;

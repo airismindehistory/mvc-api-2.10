@@ -1,13 +1,16 @@
 import { Router } from 'express';
 import { patchCar, deleteCar, createCar, getCars, getCarById, getCarRentals } from '../controllers/carController.js';
-import { validateObjectId } from '../middlewares/validateObjectId.js';
+import { validate } from '../middlewares/validate.js';
+import { idParams } from '../validation/common.js';
+import { carBody, carPatchBody, carQuery } from '../validation/car.js';
+import { rentalQuery } from '../validation/rental.js';
 
 const router = Router();
-router.get('/', getCars);
-router.post('/', createCar);
-router.get('/:id/rentals', validateObjectId, getCarRentals);
-router.get('/:id', validateObjectId, getCarById);
-router.patch('/:id', validateObjectId, patchCar);
-router.delete('/:id', validateObjectId, deleteCar);
+router.get('/', validate({ query: carQuery }), getCars);
+router.post('/', validate({ body: carBody }), createCar);
+router.get('/:id/rentals', validate({ params: idParams, query: rentalQuery.omit({ carId: true }) }), getCarRentals);
+router.get('/:id', validate({ params: idParams }), getCarById);
+router.patch('/:id', validate({ params: idParams, body: carPatchBody }), patchCar);
+router.delete('/:id', validate({ params: idParams }), deleteCar);
 
 export default router;
