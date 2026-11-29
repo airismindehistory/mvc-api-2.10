@@ -48,7 +48,7 @@ export const rentalService = {
   },
   async getById(id) {
     const rental = await rentalRepository.findById(id);
-    if (!rental) throw AppError.notFound(`Оренду з id "${id}" не знайдено`);
+    if (!rental) throw rentalNotFound(id);
     return rental;
   },
   async create(body) {
@@ -70,6 +70,9 @@ export const rentalService = {
     const changes = pickUpdate(body, writableFields);
     if (Object.hasOwn(changes, 'carId')) await ensureCarExists(changes.carId);
     return updateOrThrow(id, changes);
+  },
+  async remove(id) {
+    if (!await rentalRepository.remove(id)) throw rentalNotFound(id);
   },
   getStats() {
     return rentalRepository.getStats();
