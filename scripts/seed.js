@@ -7,8 +7,8 @@ import { Rental } from '../src/models/Rental.js';
 try {
   await connectDatabase();
   const dbName = mongoose.connection.name;
-  if (dbName !== 'autopark_24_practice') {
-    throw new Error('Для seed використайте навчальну базу autopark_24_practice');
+  if (dbName !== 'autopark_25_practice') {
+    throw new Error('Для seed використайте навчальну базу autopark_25_practice');
   }
   await Promise.all([Car.init(), Rental.init()]);
   await Rental.deleteMany({});
