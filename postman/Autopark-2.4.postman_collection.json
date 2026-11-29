@@ -917,7 +917,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.test(\"Response body\", () => { const b = pm.response.json(); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/rentals/\"+b.data.id); pm.expect(b.data.carId.id).to.eql(pm.environment.get(\"newCarId\")); pm.expect(b.data.createdAt).to.not.include(\"2000\"); pm.environment.set(\"newRentalId\",b.data.id); });"
+                  "pm.test(\"Response body\", () => { const b = pm.response.json(); pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/rentals/\"+b.data.id); pm.expect(b.data.carId.id).to.eql(pm.environment.get(\"newCarId\")); pm.expect(b.data.createdAt).to.not.include(\"2000\"); pm.environment.set(\"newRentalId\",b.data.id); pm.environment.set(\"newRentalCreatedAt\",b.data.createdAt); });"
                 ]
               }
             }
