@@ -9,6 +9,7 @@ const rentalSchema = new Schema({
   endDate: { type: Date, required: true },
   status: { type: String, enum: rentalStatuses, default: 'reserved' },
   extras: [{ type: String, trim: true, minlength: 2 }],
+  notes: { type: String, trim: true, default: null },
   totalPrice: { type: Number, required: true, min: 0 },
 }, schemaOptions);
 

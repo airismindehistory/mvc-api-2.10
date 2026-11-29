@@ -7,7 +7,31 @@ import { isObjectId } from '../utils/objectId.js';
 import { pick } from '../utils/pick.js';
 
 const sortFields = ['createdAt', 'title', 'startDate', 'endDate', 'status', 'totalPrice'];
-const createFields = ['title', 'carId', 'startDate', 'endDate', 'status', 'extras', 'totalPrice'];
+const writableFields = ['title', 'carId', 'startDate', 'endDate', 'status', 'extras', 'totalPrice', 'notes'];
+
+const requiredFields = ['title', 'carId', 'startDate', 'endDate', 'totalPrice'];
+const putDefaults = { status: 'reserved', extras: [], notes: null };
+
+async function ensureCarExists(carId) {
+  if (!isObjectId(carId)) {
+    throw AppError.badRequest('Некоректний ідентифікатор автомобіля', [
+      { field: 'carId', message: 'Потрібен дійсний ідентифікатор автомобіля' },
+    ]);
+  }
+  if (!await carRepository.findById(carId)) {
+    throw AppError.badRequest(`Автомобіль з id "${carId}" не знайдено`);
+  }
+}
+
+function rentalNotFound(id) {
+  return AppError.notFound(`Оренду з id "${id}" не знайдено`);
+}
+
+async function updateOrThrow(id, changes) {
+  const rental = await rentalRepository.update(id, changes);
+  if (!rental) throw rentalNotFound(id);
+  return rental;
+}
 
 export const rentalService = {
   async getAll(query, carId) {
@@ -27,16 +51,19 @@ export const rentalService = {
     return rental;
   },
   async create(body) {
-    const data = pick(body, createFields);
-    if (data.carId !== undefined && data.carId !== null) {
-      if (!isObjectId(data.carId)) {
-        throw AppError.badRequest('Некоректний ідентифікатор автомобіля');
-      }
-      if (!await carRepository.findById(data.carId)) {
-        throw AppError.badRequest(`Автомобіль з id "${data.carId}" не знайдено`);
-      }
-    }
+    const data = pick(body, writableFields);
+    if (data.carId != null) await ensureCarExists(data.carId);
     return rentalRepository.create(data);
+  },
+  async replace(id, body) {
+    const fields = pick(body ?? {}, writableFields);
+    const missing = requiredFields.filter((field) => fields[field] == null);
+    if (missing.length) {
+      throw AppError.badRequest('Для PUT потрібні всі обов’язкові поля',
+        missing.map((field) => ({ field, message: 'Поле є обов’язковим' })));
+    }
+    await ensureCarExists(fields.carId);
+    return updateOrThrow(id, { ...putDefaults, ...fields });
   },
   getStats() {
     return rentalRepository.getStats();
