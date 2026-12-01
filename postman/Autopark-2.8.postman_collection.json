@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Практична 2.7 — Автопрокат",
-    "_postman_id": "7948b2f3-51d5-4070-8590-166b19e3356c",
+    "name": "Практична 2.8 — Автопрокат",
+    "_postman_id": "91aab845-8b69-47fb-a4c9-735c1567b284",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -33,7 +33,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"olena@example.com\",\n  \"password\": \"Password123\"\n}",
+              "raw": "{\n  \"email\": \"olena@example.com\",\n  \"password\": \"{{adminPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -80,7 +80,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \" IVAN@EXAMPLE.COM \",\n  \"password\": \"Password123\"\n}",
+              "raw": "{\n  \"email\": \" IVAN@EXAMPLE.COM \",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -174,7 +174,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"unknown@example.com\",\n  \"password\": \"Password123\"\n}",
+              "raw": "{\n  \"email\": \"unknown@example.com\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -221,7 +221,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Тестовий клієнт\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"Password123\",\n  \"role\": \"admin\"\n}",
+              "raw": "{\n  \"name\": \"Тестовий клієнт\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"role\": \"admin\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -277,7 +277,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Тестовий клієнт\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"Password123\"\n}",
+              "raw": "{\n  \"name\": \"Тестовий клієнт\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5120,6 +5120,500 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Розгортання",
+      "item": [
+        {
+          "name": "Health — доступність бази",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Перевірка відповіді\",()=>{const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"status\",\"db\",\"uptime\"); pm.expect(b.status).to.eql(\"ok\"); pm.expect(b.db).to.eql(\"connected\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Health — без секретів",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.text()).to.not.match(/mongodb|jwt|secret|password/i);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Захисні заголовки",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\"); pm.expect(pm.response.headers.get(\"Strict-Transport-Security\")).to.be.a(\"string\"); pm.expect(pm.response.headers.has(\"X-Powered-By\")).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "CORS — дозволена адреса",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{allowedOrigin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(pm.environment.get(\"allowedOrigin\"));});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "CORS — стороння адреса",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://unexpected.example.org"
+              }
+            ],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "CORS — preflight",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{allowedOrigin}}"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "Authorization,Content-Type"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(pm.environment.get(\"allowedOrigin\")); pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.include(\"POST\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Некоректний JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Перевірка відповіді\",()=>{const b=pm.response.json(); pm.expect(b.error.message).to.include(\"JSON\"); pm.expect(b.error).to.not.have.property(\"stack\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Тіло понад 100 КБ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"password\":\"{{oversizedBody}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"oversizedBody\",\"x\".repeat(103000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 413\",()=>pm.response.to.have.status(413));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.json().error.message).to.be.a(\"string\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Невідомий маршрут",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/unknown",
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "path": [
+                "unknown"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Перевірка відповіді\",()=>{pm.expect(pm.response.json().error.message).to.be.a(\"string\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Автопрокат — рівно MAX_RENTAL_DAYS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Перевірка ліміту днів\",\"carId\":\"{{foreignCarId}}\",\"startDate\":\"2027-02-01T00:00:00Z\",\"endDate\":\"{{rentalLimitEnd}}\",\"totalPrice\":1200}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const days=Number(pm.environment.get(\"maxRentalDays\"));",
+                  "const start=new Date(\"2027-02-01T00:00:00Z\");",
+                  "const end=(extra)=>new Date(start.getTime()+(days+extra)*86400000).toISOString();",
+                  "pm.variables.set(\"rentalLimitEnd\",end(0));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Перевірка відповіді\",()=>{const id=pm.response.json().data.id; pm.expect(id).to.be.a(\"string\"); pm.environment.set(\"limitRentalId\",id);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Автопрокат — понад MAX_RENTAL_DAYS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rentals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Перевірка ліміту днів\",\"carId\":\"{{foreignCarId}}\",\"startDate\":\"2027-02-01T00:00:00Z\",\"endDate\":\"{{rentalLimitEnd}}\",\"totalPrice\":1200}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const days=Number(pm.environment.get(\"maxRentalDays\"));",
+                  "const start=new Date(\"2027-02-01T00:00:00Z\");",
+                  "const end=(extra)=>new Date(start.getTime()+(days+extra)*86400000).toISOString();",
+                  "pm.variables.set(\"rentalLimitEnd\",end(1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Перевірка відповіді\",()=>{const b=pm.response.json(); pm.expect(b.error.details.map(item=>item.field)).to.include(\"endDate\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Автопрокат — видалити тестову оренду",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rentals/{{limitRentalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rentals",
+                "{{limitRentalId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
                 ]
               }
             }
