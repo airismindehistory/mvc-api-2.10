@@ -12,7 +12,7 @@ export async function getCarById(req, res) {
 
 export async function getCarRentals(req, res) {
   const car = await carService.getById(req.validated.params.id);
-  const { items, meta } = await rentalService.getAll(req.validated.query, car.id);
+  const { items, meta } = await rentalService.getAll(req.user, req.validated.query, car.id);
   res.json({ data: items, meta });
 }
 

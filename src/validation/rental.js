@@ -13,6 +13,7 @@ export function datesAreOrdered(startDate, endDate) {
 const body = z.object({
   title: text().trim().min(3, 'Назва має містити щонайменше 3 символи').max(120, 'Назва не довша за 120 символів'),
   carId: objectId,
+  ownerId: objectId.optional(),
   startDate: date,
   endDate: date,
   totalPrice: z.number({ error: 'Очікується вартість числом' }).min(0, 'Вартість не може бути від’ємною'),
@@ -32,5 +33,6 @@ export const rentalQuery = z.object({
   sort: sortParam(['createdAt', 'title', 'startDate', 'endDate', 'status', 'totalPrice'], '-createdAt'),
   status: status.optional(),
   carId: objectId.optional(),
+  ownerId: objectId.optional(),
   search: text().trim().min(1, 'Пошуковий рядок порожній').max(100, 'Пошуковий рядок задовгий').optional(),
 });

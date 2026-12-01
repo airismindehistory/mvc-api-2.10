@@ -1,8 +1,9 @@
 import { Rental } from '../models/Rental.js';
 import { createMongoRepository } from './mongoRepository.js';
 
-function buildFilter({ carId, status, search }) {
+function buildFilter({ carId, status, search, ownerId }) {
   const filter = {};
+  if (ownerId) filter.ownerId = ownerId;
   if (carId) filter.carId = carId;
   if (status) filter.status = status;
   if (search) {

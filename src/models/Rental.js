@@ -4,6 +4,7 @@ import { schemaOptions } from './options.js';
 
 const rentalSchema = new Schema({
   title: { type: String, required: true, trim: true, minlength: 3 },
+  ownerId: { type: Schema.Types.ObjectId, ref: 'Client', required: true, index: true },
   carId: { type: Schema.Types.ObjectId, ref: 'Car', required: true },
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },

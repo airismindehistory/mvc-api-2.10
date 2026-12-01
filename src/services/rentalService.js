@@ -1,3 +1,5 @@
+import { clientRepository } from '../repositories/clientRepository.js';
+import { isAdmin } from '../utils/access.js';
 import { carRepository } from '../repositories/carRepository.js';
 import { rentalRepository } from '../repositories/rentalRepository.js';
 import { AppError } from '../utils/AppError.js';
@@ -23,31 +25,50 @@ async function updateOrThrow(id, changes) {
   return rental;
 }
 
+async function getOwnedRental(actor, id) {
+  const rental = await rentalRepository.findById(id);
+  if (!rental) throw rentalNotFound(id);
+  if (!isAdmin(actor) && String(rental.ownerId) !== actor.id) {
+    throw new AppError(403, 'Доступ до чужої оренди заборонено');
+  }
+  return rental;
+}
+
+async function resolveOwner(actor, ownerId, fallback = actor.id) {
+  const owner = ownerId ?? fallback;
+  if (!isAdmin(actor) && owner !== actor.id) {
+    throw new AppError(403, 'Власником оренди можете бути лише ви');
+  }
+  if (owner !== actor.id && !await clientRepository.findById(owner)) {
+    throw AppError.badRequest('Власника оренди не знайдено');
+  }
+  return owner;
+}
+
 export const rentalService = {
-  async getAll({ page, limit, sort, status, search, carId }, parentId) {
-    const criteria = { status, search, carId: parentId ?? carId };
+  async getAll(actor, { page, limit, sort, status, search, carId, ownerId }, parentId) {
+    const criteria = { status, search, carId: parentId ?? carId, ownerId: isAdmin(actor) ? ownerId : actor.id };
     const { items, total } = await rentalRepository.findMany({ criteria, sort, page, limit });
     return { items, meta: buildMeta(total, page, limit) };
   },
-  async getById(id) {
-    const rental = await rentalRepository.findById(id);
-    if (!rental) throw rentalNotFound(id);
-    return rental;
-  },
-  async create(body) {
+  getById: getOwnedRental,
+  async create(actor, body) {
+    const ownerId = await resolveOwner(actor, body.ownerId);
     await ensureCarExists(body.carId);
-    return rentalRepository.create(body);
+    return rentalRepository.create({ ...body, ownerId });
   },
-  async replace(id, body) {
+  async replace(actor, id, body) {
+    const current = await getOwnedRental(actor, id);
+    const ownerId = await resolveOwner(actor, body.ownerId, String(current.ownerId));
     await ensureCarExists(body.carId);
-    return updateOrThrow(id, { ...putDefaults, ...body });
+    return updateOrThrow(id, { ...putDefaults, ...body, ownerId });
   },
-  async patch(id, changes) {
+  async patch(actor, id, changes) {
+    const current = await getOwnedRental(actor, id);
+    if (changes.ownerId !== undefined) await resolveOwner(actor, changes.ownerId);
     if (changes.carId !== undefined) await ensureCarExists(changes.carId);
     const { startDate, endDate } = changes;
     if ((startDate === undefined) !== (endDate === undefined)) {
-      const current = await rentalRepository.findById(id);
-      if (!current) throw rentalNotFound(id);
       if (!datesAreOrdered(startDate ?? current.startDate, endDate ?? current.endDate)) {
         throw AppError.badRequest('Помилка валідації даних', [
           { field: 'endDate', message: dateOrderMessage },
@@ -56,7 +77,8 @@ export const rentalService = {
     }
     return updateOrThrow(id, changes);
   },
-  async remove(id) {
+  async remove(actor, id) {
+    await getOwnedRental(actor, id);
     if (!await rentalRepository.remove(id)) throw rentalNotFound(id);
   },
   getStats() {
