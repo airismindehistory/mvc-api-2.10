@@ -37,10 +37,10 @@ Seed замінює дані в зазначеній навчальній баз
 2. Підготуйте локальний `.env.production` з окремими URI й секретом JWT, `NODE_ENV=production`, явним CORS origin та `SEED_PASSWORD`. Скрипт перевіряє назву бази й відмовляється виконувати запис без `--force` та пароля.
 3. Для заповнення тільки цієї навчальної бази виконайте `npm.cmd run seed:prod -- --force`. Seed замінює наявні записи в навчальних колекціях.
 4. Створіть Render Web Service з гілки `main`. Команда збірки `npm ci`, запуску `npm start`, шлях перевірки стану `/health`. Задайте змінні production в панелі Render. `PORT` задає платформа, а `SEED_PASSWORD` потрібен лише локально.
-5. Перевірте публічний `GET /health` і `GET /api/rentals` без JWT. Очікувані коди — 200 і 401. Посилання на публічний API додайте після фактичного розгортання.
+5. Перевірте публічний `GET /health` і `GET /api/rentals` без JWT. Очікувані коди — 200 і 401. Публічний API працює на [Render](https://mvc-api-2-8.onrender.com/health). Сервіс використовує Dockerfile і базу autopark_28_prod в Atlas.
 
 ## Postman
 
 Імпортуйте [колекцію 2.8](postman/Autopark-2.8.postman_collection.json) та середовища [Local](postman/Local-2.8.postman_environment.json) і [Production](postman/Production-2.8.postman_environment.json). Для Production заповніть `baseUrl`, `rootUrl`, `allowedOrigin`, `maxRentalDays` та локальні значення `adminPassword` і `userPassword`. Перед повним прогоном вручну надішліть запит Health.
 
-Через Newman на локальному сервері пройшли **143 запити й 260 перевірок** у режимі development та стільки ж у режимі production. Обидва прогони використовували навчальну базу `autopark_28_practice` в Atlas і зберегли її початковий стан. Перевірено 503 за відсутності з’єднання з MongoDB, а також 201 на ліміті оренди й 400 при перевищенні. Окремий прогін на публічному URL Render потрібен після розгортання.
+Через Newman на локальному сервері пройшли **143 запити й 260 перевірок** у режимі development та стільки ж у режимі production. Обидва прогони використовували навчальну базу `autopark_28_practice` в Atlas і зберегли її початковий стан. Перевірено 503 за відсутності з’єднання з MongoDB, а також 201 на ліміті оренди й 400 при перевищенні. На публічному URL Render також пройшли 143 запити й 260 перевірок без помилок. Після прогону в базі production залишилися вихідні 3 автомобілі, 25 оренд і 2 клієнти.
