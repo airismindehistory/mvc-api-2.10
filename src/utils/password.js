@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
+import { env } from '../config/env.js';
 
-const cost = 10;
-export const hashPassword = (password) => bcrypt.hash(password, cost);
+export const hashPassword = (password) => bcrypt.hash(password, env.BCRYPT_ROUNDS);
 export const verifyPassword = (password, hash) => bcrypt.compare(password, hash);
-export const dummyHash = bcrypt.hashSync('unavailable account', cost);
+export const dummyHash = bcrypt.hashSync('unavailable account', 10);

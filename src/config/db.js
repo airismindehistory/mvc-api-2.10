@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
+import { env } from './env.js';
 
 export async function connectDatabase() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error('Вкажіть MONGODB_URI у файлі .env');
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 }

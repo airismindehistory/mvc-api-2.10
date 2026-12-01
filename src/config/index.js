@@ -1,3 +1,7 @@
+import { env } from './env.js';
+
 export const config = {
-  port: Number(process.env.PORT) || 3000,
+  port: env.PORT,
+  production: env.NODE_ENV === 'production',
+  corsOrigins: env.CORS_ORIGIN,
 };
