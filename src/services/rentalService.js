@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { clientRepository } from '../repositories/clientRepository.js';
 import { isAdmin } from '../utils/access.js';
 import { carRepository } from '../repositories/carRepository.js';
@@ -8,6 +9,16 @@ import { datesAreOrdered, dateOrderMessage } from '../validation/rental.js';
 
 
 const putDefaults = { status: 'reserved', extras: [], notes: null };
+
+const millisecondsPerDay = 24 * 60 * 60 * 1000;
+
+function ensureRentalDuration(startDate, endDate) {
+  if (new Date(endDate) - new Date(startDate) > env.MAX_RENTAL_DAYS * millisecondsPerDay) {
+    throw AppError.badRequest('Тривалість оренди перевищує ліміт ' + env.MAX_RENTAL_DAYS + ' днів', [
+      { field: 'endDate', message: 'Скоротіть термін оренди' },
+    ]);
+  }
+}
 
 async function ensureCarExists(carId) {
   if (!await carRepository.findById(carId)) {
@@ -57,11 +68,13 @@ export const rentalService = {
   },
   getById: getOwnedRental,
   async create(actor, body) {
+    ensureRentalDuration(body.startDate, body.endDate);
     const ownerId = await resolveOwner(actor, body.ownerId);
     await ensureCarExists(body.carId);
     return rentalRepository.create({ ...body, ownerId });
   },
   async replace(actor, id, body) {
+    ensureRentalDuration(body.startDate, body.endDate);
     const current = await getOwnedRental(actor, id);
     const ownerId = await resolveOwner(actor, body.ownerId, String(current.ownerId));
     await ensureCarExists(body.carId);
@@ -78,6 +91,9 @@ export const rentalService = {
           { field: 'endDate', message: dateOrderMessage },
         ]);
       }
+    }
+    if (startDate !== undefined || endDate !== undefined) {
+      ensureRentalDuration(startDate ?? current.startDate, endDate ?? current.endDate);
     }
     return updateOrThrow(actor, id, changes);
   },
