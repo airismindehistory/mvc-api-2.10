@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { env } from '../src/config/env.js';
 import { Client } from '../src/models/Client.js';
 import { hashPassword } from '../src/utils/password.js';
 import { rentalStatuses } from '../src/constants/rental.js';
@@ -6,11 +7,20 @@ import { connectDatabase } from '../src/config/db.js';
 import { Car } from '../src/models/Car.js';
 import { Rental } from '../src/models/Rental.js';
 
+const production = env.NODE_ENV === "production";
+const expectsProduction = process.argv.includes("--production");
+if (expectsProduction && !production) throw new Error("Для seed:prod потрібен NODE_ENV=production");
+const password = production ? env.SEED_PASSWORD : "Password123";
+if (production && (!process.argv.includes("--force") || !password || password.length < 12 || Buffer.byteLength(password) > 72)) {
+  throw new Error("Production-seed потребує --force і SEED_PASSWORD від 12 символів та до 72 байтів");
+}
+
 try {
   await connectDatabase();
   const dbName = mongoose.connection.name;
-  if (dbName !== 'autopark_27_practice') {
-    throw new Error('Для seed використайте навчальну базу autopark_27_practice');
+  const expected = production ? 'autopark_28_prod' : 'autopark_28_practice';
+  if (dbName !== expected) {
+    throw new Error('Для seed використайте навчальну базу ' + expected);
   }
   await Promise.all([Car.init(), Rental.init(), Client.init()]);
   await Rental.deleteMany({});
@@ -20,7 +30,7 @@ try {
   const clients = await Client.insertMany(await Promise.all([
     { name: "Олена", email: "olena@example.com", role: "admin" },
     { name: "Іван", email: "ivan@example.com", role: "user" },
-  ].map(async client => ({ ...client, passwordHash: await hashPassword("Password123") }))));
+  ].map(async client => ({ ...client, passwordHash: await hashPassword(password) }))));
 
   const cars = await Car.insertMany([
     { plate: 'AA1234BB', brand: 'Toyota', model: 'Corolla', year: 2022, dailyRate: 1200 },
