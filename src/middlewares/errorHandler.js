@@ -1,3 +1,4 @@
+import { errorFields, logger } from '../utils/logger.js';
 import { AppError } from '../utils/AppError.js';
 
 const internalErrorMessage = 'Внутрішня помилка сервера';
@@ -35,7 +36,7 @@ export function errorHandler(err, req, res, next) {
 
   const { statusCode, message, details } = normalize(err);
   if (statusCode >= 500) {
-    console.error(err);
+    logger.error('Помилка сервера', errorFields(err));
     return res.status(statusCode).json({ error: { message: internalErrorMessage } });
   }
 
