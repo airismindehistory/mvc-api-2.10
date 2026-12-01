@@ -31,17 +31,17 @@ export function createMongoRepository(Model, populate, buildFilter = () => ({}))
       if (populate) await document.populate(populate);
       return document.toJSON();
     },
-    async update(id, changes) {
+    async update(id, changes, scope = {}) {
       if (!isObjectIdOrHexString(id)) return null;
-      const document = await withReference(Model.findByIdAndUpdate(id, { $set: changes }, {
+      const document = await withReference(Model.findOneAndUpdate({ ...scope, _id: id }, { $set: changes }, {
         returnDocument: 'after',
         runValidators: true,
       }));
       return document?.toJSON() ?? null;
     },
-    async remove(id) {
+    async remove(id, scope = {}) {
       if (!isObjectIdOrHexString(id)) return false;
-      const result = await Model.deleteOne({ _id: id });
+      const result = await Model.deleteOne({ ...scope, _id: id });
       return result.deletedCount === 1;
     },
   };

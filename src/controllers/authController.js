@@ -19,3 +19,8 @@ export async function listClients(req, res) {
 export async function getClient(req, res) {
   res.json({ data: await authService.profile(req.user, req.validated.params.id) });
 }
+
+export async function deleteClient(req, res) {
+  await authService.removeClient(req.user, req.validated.params.id);
+  res.status(204).end();
+}

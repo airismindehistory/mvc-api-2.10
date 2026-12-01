@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { Client } from '../src/models/Client.js';
+import { hashPassword } from '../src/utils/password.js';
 import { rentalStatuses } from '../src/constants/rental.js';
 import { connectDatabase } from '../src/config/db.js';
 import { Car } from '../src/models/Car.js';
@@ -7,12 +9,18 @@ import { Rental } from '../src/models/Rental.js';
 try {
   await connectDatabase();
   const dbName = mongoose.connection.name;
-  if (dbName !== 'autopark_26_practice') {
-    throw new Error('Для seed використайте навчальну базу autopark_26_practice');
+  if (dbName !== 'autopark_27_practice') {
+    throw new Error('Для seed використайте навчальну базу autopark_27_practice');
   }
-  await Promise.all([Car.init(), Rental.init()]);
+  await Promise.all([Car.init(), Rental.init(), Client.init()]);
   await Rental.deleteMany({});
   await Car.deleteMany({});
+  await Client.deleteMany({});
+
+  const clients = await Client.insertMany(await Promise.all([
+    { name: "Олена", email: "olena@example.com", role: "admin" },
+    { name: "Іван", email: "ivan@example.com", role: "user" },
+  ].map(async client => ({ ...client, passwordHash: await hashPassword("Password123") }))));
 
   const cars = await Car.insertMany([
     { plate: 'AA1234BB', brand: 'Toyota', model: 'Corolla', year: 2022, dailyRate: 1200 },
@@ -23,6 +31,7 @@ try {
     const car = cars[index % cars.length];
     return {
       title: index === 0 ? 'Тестова оренда Postman' : 'Оренда ' + String(index + 1).padStart(2, '0'),
+      ownerId: clients[index % clients.length].id,
       carId: car.id,
       startDate: new Date(Date.UTC(2026, 10, 1 + index * 3)),
       endDate: new Date(Date.UTC(2026, 10, 3 + index * 3)),

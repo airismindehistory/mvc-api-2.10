@@ -19,8 +19,12 @@ function rentalNotFound(id) {
   return AppError.notFound(`Оренду з id "${id}" не знайдено`);
 }
 
-async function updateOrThrow(id, changes) {
-  const rental = await rentalRepository.update(id, changes);
+function ownershipScope(actor) {
+  return isAdmin(actor) ? {} : { ownerId: actor.id };
+}
+
+async function updateOrThrow(actor, id, changes) {
+  const rental = await rentalRepository.update(id, changes, ownershipScope(actor));
   if (!rental) throw rentalNotFound(id);
   return rental;
 }
@@ -61,7 +65,7 @@ export const rentalService = {
     const current = await getOwnedRental(actor, id);
     const ownerId = await resolveOwner(actor, body.ownerId, String(current.ownerId));
     await ensureCarExists(body.carId);
-    return updateOrThrow(id, { ...putDefaults, ...body, ownerId });
+    return updateOrThrow(actor, id, { ...putDefaults, ...body, ownerId });
   },
   async patch(actor, id, changes) {
     const current = await getOwnedRental(actor, id);
@@ -75,11 +79,11 @@ export const rentalService = {
         ]);
       }
     }
-    return updateOrThrow(id, changes);
+    return updateOrThrow(actor, id, changes);
   },
   async remove(actor, id) {
     await getOwnedRental(actor, id);
-    if (!await rentalRepository.remove(id)) throw rentalNotFound(id);
+    if (!await rentalRepository.remove(id, ownershipScope(actor))) throw rentalNotFound(id);
   },
   getStats() {
     return rentalRepository.getStats();
