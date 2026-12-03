@@ -1,0 +1,1121 @@
+openapi: 3.0.3
+info:
+  title: REST API автопрокату
+  version: 2.9.0
+  description: Практична робота 2.9, варіант 6
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags:
+        - Стан сервісу
+      summary: Перевірити підключення MongoDB
+      security: []
+      servers:
+        - url: /
+      responses:
+        "200":
+          description: База підключена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: База недоступна
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /auth/register:
+    post:
+      tags:
+        - Автентифікація
+      summary: Зареєструвати клієнта
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Створено
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/login:
+    post:
+      tags:
+        - Автентифікація
+      summary: Увійти та отримати JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AuthResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /auth/me:
+    get:
+      tags:
+        - Автентифікація
+      summary: Отримати профіль поточного користувача
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Client"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /clients:
+    get:
+      tags:
+        - Клієнти
+      summary: Отримати список клієнтів
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Client"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /clients/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Клієнти
+      summary: Отримати профіль клієнта
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Client"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags:
+        - Клієнти
+      summary: Видалити клієнта
+      responses:
+        "204":
+          description: Видалено
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /cars:
+    get:
+      tags:
+        - Автомобілі
+      summary: Отримати список автомобілів
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/CarSort"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Car"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - Автомобілі
+      summary: Додати автомобіль
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CarInput"
+      responses:
+        "201":
+          description: Створено
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Car"
+          headers:
+            Location:
+              description: Адреса створеного ресурсу
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /cars/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Автомобілі
+      summary: Отримати автомобіль за ID
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Car"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    patch:
+      tags:
+        - Автомобілі
+      summary: Оновити поля автомобіля
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CarPatch"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Car"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags:
+        - Автомобілі
+      summary: Видалити автомобіль
+      responses:
+        "204":
+          description: Видалено
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /cars/{id}/rentals:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Оренди
+      summary: Отримати оренди автомобіля
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/RentalSort"
+        - $ref: "#/components/parameters/Status"
+        - $ref: "#/components/parameters/OwnerId"
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Rental"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /rentals:
+    get:
+      tags:
+        - Оренди
+      summary: Отримати список оренд
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/RentalSort"
+        - $ref: "#/components/parameters/Status"
+        - $ref: "#/components/parameters/CarId"
+        - $ref: "#/components/parameters/OwnerId"
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Rental"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - Оренди
+      summary: Створити оренду
+      description: Вкажіть ID наявного автомобіля. Тривалість оренди обмежено
+        MAX_RENTAL_DAYS. Якщо ownerId пропущено, власником стає поточний
+        користувач.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RentalInput"
+            examples:
+              simple:
+                summary: Проста оренда
+                value:
+                  title: Оглянути авто перед орендою
+                  carId: 507f1f77bcf86cd799439011
+                  startDate: 2027-02-01
+                  endDate: 2027-02-03
+                  totalPrice: 2400
+              withDeadline:
+                summary: Оренда з приміткою про повернення
+                value:
+                  title: Повернути авто до закінчення оренди
+                  carId: 507f1f77bcf86cd799439011
+                  startDate: 2027-02-01
+                  endDate: 2027-02-05
+                  totalPrice: 4800
+                  notes: Повернути автомобіль до 18:00
+      responses:
+        "201":
+          description: Створено
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Rental"
+          headers:
+            Location:
+              description: Адреса створеного ресурсу
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /rentals/stats:
+    get:
+      tags:
+        - Оренди
+      summary: Підрахувати оренди за статусами
+      description: Доступно адміністратору.
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RentalStat"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /rentals/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Оренди
+      summary: Отримати оренду за ID
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Rental"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags:
+        - Оренди
+      summary: Повністю замінити оренду
+      description: Пропущені status, extras і notes набувають значень reserved, [] і
+        null відповідно.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RentalInput"
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Rental"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    patch:
+      tags:
+        - Оренди
+      summary: Частково оновити оренду
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RentalPatch"
+            examples:
+              status:
+                summary: Завершити оренду
+                value:
+                  status: completed
+      responses:
+        "200":
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Rental"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags:
+        - Оренди
+      summary: Видалити оренду
+      responses:
+        "204":
+          description: Видалено
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/ObjectId"
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    Status:
+      name: status
+      in: query
+      schema:
+        $ref: "#/components/schemas/RentalStatus"
+    CarId:
+      name: carId
+      in: query
+      schema:
+        $ref: "#/components/schemas/ObjectId"
+    OwnerId:
+      name: ownerId
+      in: query
+      schema:
+        $ref: "#/components/schemas/ObjectId"
+      description: Фільтр для адміністратора
+    Search:
+      name: search
+      in: query
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    CarSort:
+      name: sort
+      in: query
+      schema:
+        type: string
+        enum:
+          - brand
+          - -brand
+          - model
+          - -model
+          - year
+          - -year
+          - dailyRate
+          - -dailyRate
+          - createdAt
+          - -createdAt
+        default: brand
+    RentalSort:
+      name: sort
+      in: query
+      schema:
+        type: string
+        enum:
+          - createdAt
+          - -createdAt
+          - title
+          - -title
+          - startDate
+          - -startDate
+          - endDate
+          - -endDate
+          - status
+          - -status
+          - totalPrice
+          - -totalPrice
+        default: -createdAt
+  responses:
+    BadRequest:
+      description: Некоректні дані запиту
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Потрібна автентифікація або облікові дані недійсні
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Недостатньо прав доступу
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Запис не знайдено
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Конфлікт із наявними даними
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalError:
+      description: Внутрішня помилка сервера
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    ObjectId:
+      type: string
+      pattern: ^[0-9a-fA-F]{24}$
+    RentalStatus:
+      type: string
+      enum:
+        - reserved
+        - active
+        - completed
+        - cancelled
+    RentalDate:
+      oneOf:
+        - type: string
+          format: date
+        - type: string
+          format: date-time
+    Meta:
+      type: object
+      required:
+        - total
+        - page
+        - limit
+        - totalPages
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+        totalPages:
+          type: integer
+          minimum: 0
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - message
+          properties:
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                required:
+                  - field
+                  - message
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+    CarInput:
+      type: object
+      required:
+        - plate
+        - brand
+        - model
+        - year
+        - dailyRate
+      properties:
+        plate:
+          type: string
+          minLength: 6
+          maxLength: 20
+        brand:
+          type: string
+          minLength: 2
+          maxLength: 60
+        model:
+          type: string
+          minLength: 1
+          maxLength: 60
+        year:
+          type: integer
+          minimum: 1980
+          maximum: 2100
+        dailyRate:
+          type: number
+          minimum: 1
+        available:
+          type: boolean
+          default: true
+    CarPatch:
+      type: object
+      properties:
+        plate:
+          type: string
+          minLength: 6
+          maxLength: 20
+        brand:
+          type: string
+          minLength: 2
+          maxLength: 60
+        model:
+          type: string
+          minLength: 1
+          maxLength: 60
+        year:
+          type: integer
+          minimum: 1980
+          maximum: 2100
+        dailyRate:
+          type: number
+          minimum: 1
+        available:
+          type: boolean
+          default: true
+      minProperties: 1
+    Car:
+      type: object
+      required:
+        - id
+        - plate
+        - brand
+        - model
+        - year
+        - dailyRate
+        - available
+        - displayName
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        plate:
+          type: string
+          minLength: 6
+          maxLength: 20
+        brand:
+          type: string
+          minLength: 2
+          maxLength: 60
+        model:
+          type: string
+          minLength: 1
+          maxLength: 60
+        year:
+          type: integer
+          minimum: 1980
+          maximum: 2100
+        dailyRate:
+          type: number
+          minimum: 1
+        available:
+          type: boolean
+          default: true
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RentalInput:
+      type: object
+      required:
+        - title
+        - carId
+        - startDate
+        - endDate
+        - totalPrice
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        carId:
+          $ref: "#/components/schemas/ObjectId"
+        ownerId:
+          $ref: "#/components/schemas/ObjectId"
+        startDate:
+          $ref: "#/components/schemas/RentalDate"
+        endDate:
+          $ref: "#/components/schemas/RentalDate"
+        status:
+          $ref: "#/components/schemas/RentalStatus"
+        extras:
+          type: array
+          items:
+            type: string
+            minLength: 2
+          maxItems: 10
+          default: []
+        notes:
+          type: string
+          nullable: true
+          maxLength: 500
+          default: null
+        totalPrice:
+          type: number
+          minimum: 0
+    RentalPatch:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        carId:
+          $ref: "#/components/schemas/ObjectId"
+        ownerId:
+          $ref: "#/components/schemas/ObjectId"
+        startDate:
+          $ref: "#/components/schemas/RentalDate"
+        endDate:
+          $ref: "#/components/schemas/RentalDate"
+        status:
+          $ref: "#/components/schemas/RentalStatus"
+        extras:
+          type: array
+          items:
+            type: string
+            minLength: 2
+          maxItems: 10
+          default: []
+        notes:
+          type: string
+          nullable: true
+          maxLength: 500
+          default: null
+        totalPrice:
+          type: number
+          minimum: 0
+      minProperties: 1
+    Rental:
+      type: object
+      required:
+        - id
+        - title
+        - carId
+        - ownerId
+        - startDate
+        - endDate
+        - status
+        - extras
+        - notes
+        - totalPrice
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        carId:
+          $ref: "#/components/schemas/Car"
+        ownerId:
+          $ref: "#/components/schemas/ObjectId"
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/RentalStatus"
+        extras:
+          type: array
+          items:
+            type: string
+            minLength: 2
+          maxItems: 10
+          default: []
+        notes:
+          type: string
+          nullable: true
+          maxLength: 500
+          default: null
+        totalPrice:
+          type: number
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Client:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - role
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/ObjectId"
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - user
+            - admin
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    LoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          format: password
+    RegisterInput:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          format: password
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+    AuthResult:
+      type: object
+      required:
+        - user
+        - token
+      properties:
+        user:
+          $ref: "#/components/schemas/Client"
+        token:
+          type: string
+    Health:
+      type: object
+      required:
+        - status
+        - db
+        - uptime
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+            - degraded
+        db:
+          type: string
+          enum:
+            - connected
+            - disconnected
+        uptime:
+          type: integer
+          minimum: 0
+    RentalStat:
+      type: object
+      required:
+        - status
+        - count
+      properties:
+        status:
+          $ref: "#/components/schemas/RentalStatus"
+        count:
+          type: integer
+          minimum: 0
