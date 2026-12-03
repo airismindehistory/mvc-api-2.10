@@ -39,6 +39,8 @@ Seed замінює дані в зазначеній навчальній баз
 
 ## Render і Atlas
 
+[Вебклієнт](https://mvc-api-2-10.onrender.com/) · [Swagger UI](https://mvc-api-2-10.onrender.com/docs/) · [Стан сервісу](https://mvc-api-2-10.onrender.com/health)
+
 1. Створіть окрему навчальну базу `autopark_210_prod` і окремого користувача Atlas із правом `readWrite` лише на цю базу. Дозвольте мережевий доступ із вихідних адрес сервісу Render.
 2. Підготуйте локальний `.env.production` з окремими URI й секретом JWT, `NODE_ENV=production`, явним CORS origin та `SEED_PASSWORD`. Скрипт перевіряє назву бази й відмовляється виконувати запис без `--force` та пароля.
 3. Для заповнення тільки цієї навчальної бази виконайте `npm.cmd run seed:prod -- --force`. Seed замінює наявні записи в навчальних колекціях.
