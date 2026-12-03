@@ -18,7 +18,7 @@ if (production && (!process.argv.includes("--force") || !password || password.le
 try {
   await connectDatabase();
   const dbName = mongoose.connection.name;
-  const expected = production ? 'autopark_29_prod' : 'autopark_29_practice';
+  const expected = production ? 'autopark_210_prod' : 'autopark_210_practice';
   if (dbName !== expected) {
     throw new Error('Для seed використайте навчальну базу ' + expected);
   }

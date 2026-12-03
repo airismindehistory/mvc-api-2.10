@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -10,6 +11,7 @@ import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
+const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));
 if (config.production) app.set('trust proxy', 1);
 
 app.use(docsRoutes);
@@ -21,6 +23,7 @@ app.use(requestLogger);
 app.use(express.json({ limit: '100kb' }));
 app.use(healthRoutes);
 app.use('/api', routes);
+app.use(express.static(publicDirectory));
 app.use(notFound);
 app.use(errorHandler);
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Автопрокат</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Автопрокат</a>
+    <a class="docs-link" href="/docs/">Документація API</a>
+  </header>
+  <main>
+    <section id="login-panel" class="login-card" aria-labelledby="login-heading">
+      <h1 id="login-heading">Вхід до автопрокату</h1>
+      <form id="login-form">
+        <label for="email">Електронна пошта</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Увійти</button>
+        <p id="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="account-panel" class="account-panel" aria-labelledby="account-heading" hidden>
+      <div class="account-header">
+        <div>
+          <h1 id="account-heading">Оренди</h1>
+          <p class="account-identity"><span id="account-name"></span> · <span id="account-role"></span></p>
+        </div>
+        <button id="logout" type="button">Вийти</button>
+      </div>
+      <p id="rental-message" role="status" aria-live="polite"></p>
+      <section class="rental-card" aria-labelledby="create-heading">
+        <h2 id="create-heading">Нова оренда</h2>
+        <form id="rental-form">
+          <fieldset class="rental-fields">
+            <label>Назва<input name="title" required minlength="3" maxlength="120"></label>
+            <label>Автомобіль<select name="carId" required></select></label>
+            <label>Дата початку<input name="startDate" type="date" required></label>
+            <label>Дата завершення<input name="endDate" type="date" required></label>
+            <label>Вартість<input name="totalPrice" type="number" min="0" step="0.01" required></label>
+            <button type="submit">Додати</button>
+          </fieldset>
+        </form>
+      </section>
+      <section class="rental-card" aria-labelledby="rentals-heading">
+        <div class="account-header">
+          <h2 id="rentals-heading">Список оренд</h2>
+          <label>Статус <select id="status-filter"><option value="">Усі статуси</option></select></label>
+        </div>
+        <p id="overdue-count" class="overdue-count" aria-live="polite"></p>
+        <ul id="rentals-list" class="rental-list"></ul>
+        <p id="rentals-empty" hidden>За цими умовами оренд немає.</p>
+        <nav class="pagination" aria-label="Сторінки оренд">
+          <button type="button" id="previous-page" aria-label="Попередня сторінка">←</button>
+          <span id="page-info" aria-live="polite"></span>
+          <button type="button" id="next-page" aria-label="Наступна сторінка">→</button>
+        </nav>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
