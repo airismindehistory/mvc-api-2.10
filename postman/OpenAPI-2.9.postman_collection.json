@@ -1,0 +1,897 @@
+{
+  "_": {
+    "postman_id": "379afc0c-3dd2-4903-8062-f188ac97c929"
+  },
+  "item": [
+    {
+      "id": "bb1da0f4-4752-4a6c-8682-587172cb9b71",
+      "name": "5. Документація",
+      "item": [
+        {
+          "id": "081e3a74-a050-4011-99df-049a4b906e73",
+          "name": "Swagger UI — HTML",
+          "request": {
+            "url": {
+              "path": [
+                "docs",
+                ""
+              ],
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "968184b8-0126-4094-bdd9-41e4a1f01f8d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Swagger UI доступний', () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('Swagger UI'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "72a8702e-0b4c-49d4-866b-fd64c3f3bc44",
+          "name": "OpenAPI — маршрути та схеми",
+          "request": {
+            "url": {
+              "path": [
+                "openapi.json"
+              ],
+              "host": [
+                "{{rootUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "89fbdf18-2d37-42f0-bbb6-4623fb5e662b",
+                "type": "text/javascript",
+                "exec": [
+                  "const spec = pm.response.json();",
+                  "pm.collectionVariables.set('docsSpec', JSON.stringify(spec));",
+                  "pm.test('Специфікація OpenAPI 3.0.3', () => { pm.response.to.have.status(200); pm.expect(spec.openapi).to.equal('3.0.3'); pm.expect(spec.servers[0].url).to.equal('/api'); });",
+                  "pm.test('Описано всі 20 операцій', () => {",
+                  "  const expected = {'/health':'get','/auth/register':'post','/auth/login':'post','/auth/me':'get','/clients':'get','/clients/{id}':'get delete','/cars':'get post','/cars/{id}':'get patch delete','/cars/{id}/rentals':'get','/rentals':'get post','/rentals/stats':'get','/rentals/{id}':'get put patch delete'};",
+                  "  pm.expect(Object.keys(spec.paths)).to.have.members(Object.keys(expected));",
+                  "  for (const [path, methods] of Object.entries(expected)) {",
+                  "    pm.expect(Object.keys(spec.paths[path]).filter(key => key !== 'parameters')).to.have.members(methods.split(' '));",
+                  "    for (const method of methods.split(' ')) {",
+                  "      const op = spec.paths[path][method];",
+                  "      pm.expect(op.summary).to.be.a('string').and.not.empty;",
+                  "      pm.expect(op.tags).to.be.an('array').and.not.empty;",
+                  "      pm.expect(Object.keys(op.responses).some(code => code[0] === '2')).to.be.true;",
+                  "      if (!op.security) pm.expect(op.responses).to.have.property('401');",
+                  "    }",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f4f116f7-0f68-4a2a-a07a-bae5ae34c7e5",
+          "name": "Документація — вхід клієнта",
+          "request": {
+            "url": {
+              "path": [
+                "auth",
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ivan@example.com\",\n  \"password\": \"{{userPassword}}\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "36750a33-c330-4bd5-88a2-a909422a0f73",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Вхід успішний', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('docsUserToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f555c8fb-febb-4638-8b46-6c2728733ec2",
+          "name": "Документація — вхід адміністратора",
+          "request": {
+            "url": {
+              "path": [
+                "auth",
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"olena@example.com\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "96ddf663-246e-4bcd-8464-b9726ea8710d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Вхід успішний', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('docsAdminToken', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ef14bc8a-8f64-47f2-9953-4766446bd498",
+          "name": "Профіль — контракт 200",
+          "request": {
+            "url": {
+              "path": [
+                "auth",
+                "me"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c88a0c40-4478-4b76-ac30-4c168f6e2212",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/auth/me\";",
+                  "const method = 'get';",
+                  "const expected = 200;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "0ce6e44a-9b8a-4dac-98aa-f1dea1a8f127",
+          "name": "Список оренд — контракт 200",
+          "request": {
+            "url": {
+              "path": [
+                "rentals"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "3"
+                },
+                {
+                  "key": "sort",
+                  "value": "title"
+                }
+              ],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "795d5772-2bf9-491a-a45c-fca1587940db",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals\";",
+                  "const method = 'get';",
+                  "const expected = 200;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "6bd28193-39fa-4b02-8a3c-14af1d230056",
+          "name": "Автомобілі — підготовка оренди",
+          "request": {
+            "url": {
+              "path": [
+                "cars"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7136da1e-a34c-4e4d-9bc1-89088adb1757",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/cars\";",
+                  "const method = 'get';",
+                  "const expected = 200;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});",
+                  "pm.collectionVariables.set('docsCarId', pm.response.json().data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "1559d122-a45a-4aff-a09c-e1b8ee236242",
+          "name": "Створення оренди — контракт 201 і Location",
+          "request": {
+            "url": {
+              "path": [
+                "rentals"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Контрактна перевірка OpenAPI\",\n  \"carId\": \"{{docsCarId}}\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-02-03\",\n  \"totalPrice\": 2400\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "6e61ca59-8380-465f-bba1-e280ad1f296a",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals\";",
+                  "const method = 'post';",
+                  "const expected = 201;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});",
+                  "pm.collectionVariables.set('docsRentalId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d212fed5-fa9f-4469-acb7-bde4a8e74420",
+          "name": "Оновлення оренди — контракт 200",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{docsRentalId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a9196657-b41c-4202-bcc1-6ec08cb22a64",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/{id}\";",
+                  "const method = 'patch';",
+                  "const expected = 200;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "299e2b87-89ae-4495-b6db-51803700ed0e",
+          "name": "Некоректний ID — контракт 400",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "123"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ba984cb6-855a-4878-ae5f-b88254adf059",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/{id}\";",
+                  "const method = 'get';",
+                  "const expected = 400;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "029769ce-6929-4d0b-9d72-ce14154edbed",
+          "name": "Статистика клієнту — контракт 403",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "stats"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9161975a-4eba-4259-83ad-14e19aca166a",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/stats\";",
+                  "const method = 'get';",
+                  "const expected = 403;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "5a3ef593-1005-481d-b8e9-d2b5d2733e97",
+          "name": "Статистика адміністратору — контракт 200",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "stats"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsAdminToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "0f350b46-f96a-49a3-88bc-1b8e2ae46463",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/stats\";",
+                  "const method = 'get';",
+                  "const expected = 200;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "4911b34b-4fa7-4d0d-9fe2-f1f04986c95d",
+          "name": "Видалення тестової оренди — контракт 204",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{docsRentalId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "92315f76-c38e-4f91-a20c-f002b5947f93",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/{id}\";",
+                  "const method = 'delete';",
+                  "const expected = 204;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d9279f35-9f13-4e8e-b5db-325405e2faba",
+          "name": "Видалена оренда — контракт 404",
+          "request": {
+            "url": {
+              "path": [
+                "rentals",
+                "{{docsRentalId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{docsUserToken}}"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "dcb89d5d-f1de-4de3-866f-3fc947ec9105",
+                "type": "text/javascript",
+                "exec": [
+                  "const route = \"/rentals/{id}\";",
+                  "const method = 'get';",
+                  "const expected = 404;",
+                  "",
+                  "const spec = JSON.parse(pm.collectionVariables.get('docsSpec'));",
+                  "const resolve = (value) => value.$ref ? value.$ref.slice(2).split('/').reduce((current, key) => current[key], spec) : value;",
+                  "function expand(value) {",
+                  "  if (Array.isArray(value)) return value.map(expand);",
+                  "  if (value === null || typeof value !== 'object') return value;",
+                  "  const schema = resolve(value);",
+                  "  const result = Object.fromEntries(Object.entries(schema).map(([key, item]) => [key, expand(item)]));",
+                  "  if (result.nullable === true) {",
+                  "    delete result.nullable;",
+                  "    result.type = [result.type, 'null'];",
+                  "  }",
+                  "  return result;",
+                  "}",
+                  "pm.test('HTTP ' + expected, () => pm.response.to.have.status(expected));",
+                  "pm.test('Код відповіді описано в OpenAPI', () => {",
+                  "  pm.expect(spec.paths[route][method].responses).to.have.property(String(pm.response.code));",
+                  "});",
+                  "pm.test('Відповідь відповідає контракту OpenAPI', () => {",
+                  "  const response = resolve(spec.paths[route][method].responses[String(pm.response.code)]);",
+                  "  if (pm.response.code === 204) {",
+                  "    pm.expect(response).not.to.have.property('content');",
+                  "    pm.expect(pm.response.text()).to.equal('');",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.jsonSchema(expand(response.content['application/json'].schema));",
+                  "  if (response.headers && response.headers.Location) {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.equal('/api' + route + '/' + pm.response.json().data.id);",
+                  "  }",
+                  "});",
+                  "for (const key of ['docsSpec', 'docsUserToken', 'docsAdminToken', 'docsCarId', 'docsRentalId']) pm.collectionVariables.unset(key);"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": []
+    }
+  ],
+  "event": [],
+  "variable": [],
+  "info": {
+    "_postman_id": "379afc0c-3dd2-4903-8062-f188ac97c929",
+    "name": "OpenAPI 2.9 — 5. Документація",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  }
+}
